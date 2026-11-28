@@ -1,0 +1,2072 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>QUSTIK. — TikTok mp4/mp3 Downloader</title>
+  <meta name="description" content="QUSTIK. — TikTok mp4/mp3 Downloader tanpa watermark dengan desain Apple Liquid Glass & visionOS." />
+
+  <!-- Google Fonts (dengan fallback sistem modern agar tetap tajam tanpa jaringan) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       0. RESET, TOKENS & SCROLLABILITY
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-void: #030306;
+      --electric-blue: #2a35ff;
+      --vivid-violet: #7c3aed;
+      --deep-indigo: #4338ca;
+      --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html {
+      background-color: var(--bg-void);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 175vh;
+      background-color: var(--bg-void);
+      color: #ffffff;
+      overflow-x: hidden;
+      overflow-y: auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: rgba(124, 58, 237, 0.45);
+      color: #ffffff;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* ==========================================================================
+       1. AMBIENT BACKGROUND & FLOWING LIQUID BLOBS (Z-INDEX: 0)
+       ========================================================================== */
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(42, 53, 255, 0.24) 0%, transparent 48%),
+        radial-gradient(circle at 84% 78%, rgba(124, 58, 237, 0.24) 0%, transparent 50%),
+        #030306;
+    }
+
+    .liquid-blob {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(78px);
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    /* Blob Biru Elektrik di Kiri Atas (sesuai referensi mockup) */
+    .blob-electric-blue {
+      width: min(76vw, 560px);
+      height: min(76vw, 560px);
+      top: -10%;
+      left: -12%;
+      background: radial-gradient(
+        circle at 42% 42%,
+        rgba(67, 83, 255, 0.88) 0%,
+        rgba(42, 53, 255, 0.52) 45%,
+        rgba(17, 24, 89, 0) 76%
+      );
+      animation: liquidFloatBlue 14s ease-in-out infinite alternate;
+    }
+
+    /* Blob Ungu Terang di Kanan Bawah (sesuai referensi mockup) */
+    .blob-violet-deep {
+      width: min(82vw, 620px);
+      height: min(82vw, 620px);
+      bottom: -14%;
+      right: -14%;
+      background: radial-gradient(
+        circle at 55% 55%,
+        rgba(147, 51, 234, 0.82) 0%,
+        rgba(109, 40, 217, 0.46) 46%,
+        rgba(38, 12, 82, 0) 76%
+      );
+      animation: liquidFloatViolet 17s ease-in-out infinite alternate;
+    }
+
+    /* Blob Indigo Tengah yang Mengalir Perlahan */
+    .blob-indigo-core {
+      width: min(62vw, 440px);
+      height: min(62vw, 440px);
+      top: 32%;
+      left: 34%;
+      background: radial-gradient(
+        circle,
+        rgba(99, 102, 241, 0.34) 0%,
+        rgba(79, 70, 229, 0.14) 52%,
+        transparent 75%
+      );
+      animation: liquidFloatIndigo 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes liquidFloatBlue {
+      0% {
+        transform: translate3d(0px, 0px, 0) scale(1) rotate(0deg);
+      }
+      50% {
+        transform: translate3d(48px, 34px, 0) scale(1.12) rotate(14deg);
+      }
+      100% {
+        transform: translate3d(-24px, 56px, 0) scale(0.95) rotate(-10deg);
+      }
+    }
+
+    @keyframes liquidFloatViolet {
+      0% {
+        transform: translate3d(0px, 0px, 0) scale(1) rotate(0deg);
+      }
+      50% {
+        transform: translate3d(-52px, -38px, 0) scale(1.14) rotate(-16deg);
+      }
+      100% {
+        transform: translate3d(26px, -60px, 0) scale(0.94) rotate(12deg);
+      }
+    }
+
+    @keyframes liquidFloatIndigo {
+      0% {
+        transform: translate3d(-30px, -20px, 0) scale(0.92);
+      }
+      50% {
+        transform: translate3d(38px, 26px, 0) scale(1.1);
+      }
+      100% {
+        transform: translate3d(-16px, 42px, 0) scale(1);
+      }
+    }
+
+    /* ==========================================================================
+       2. SAFE STAGGERED ENTRANCE (GUARANTEED VISIBLE)
+       ========================================================================== */
+    .ui-stagger {
+      animation: uiEntrance 0.78s var(--ease-liquid) var(--stagger-delay, 0ms) both;
+      will-change: transform, opacity;
+    }
+
+    @keyframes uiEntrance {
+      0% {
+        opacity: 0.01;
+        transform: translate3d(0, 16px, 0) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    /* ==========================================================================
+       3. HERO LIQUID GLASS BOX ("QUSTIK.") & CHROMATIC RIM
+       ========================================================================== */
+    .qustik-glass-box {
+      position: relative;
+      border-radius: 26px;
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.07) 0%,
+        rgba(10, 10, 20, 0.74) 48%,
+        rgba(18, 12, 34, 0.78) 100%
+      );
+      backdrop-filter: blur(26px) saturate(165%);
+      -webkit-backdrop-filter: blur(26px) saturate(165%);
+      box-shadow:
+        0 28px 64px -16px rgba(0, 0, 0, 0.92),
+        0 0 42px -12px rgba(67, 56, 202, 0.32),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.32),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.1);
+      transition: transform 0.36s var(--ease-liquid), box-shadow 0.36s var(--ease-liquid);
+    }
+
+    /* Chromatic Blue-Violet Thin Edge Rim (sesuai gambar mockup) */
+    .qustik-glass-box::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      padding: 1.4px;
+      background: linear-gradient(
+        130deg,
+        rgba(96, 165, 250, 0.85) 0%,
+        rgba(255, 255, 255, 0.16) 28%,
+        rgba(255, 255, 255, 0.06) 68%,
+        rgba(192, 132, 252, 0.85) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .qustik-glass-box:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 34px 72px -14px rgba(0, 0, 0, 0.96),
+        0 0 54px -10px rgba(99, 102, 241, 0.42),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.42);
+    }
+
+    .hero-card-inner {
+      width: 100%;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      margin-bottom: 1.35rem;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2.85rem, 9vw, 4.75rem);
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+      user-select: none;
+    }
+
+    .hero-subtitle {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.125rem, 3.6vw, 1.55rem);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      margin-top: 0.9rem;
+    }
+
+    .hero-subtitle span {
+      display: block;
+      margin-top: 0.15rem;
+    }
+
+    @media (min-width: 640px) {
+      .hero-card-inner {
+        padding: 3.35rem 3rem;
+        margin-bottom: 1.55rem;
+      }
+    }
+
+    /* ==========================================================================
+       4. FLOATING PILL NAVIGATION BAR
+       ========================================================================== */
+    .navbar-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      padding: 0.85rem 0.75rem 0;
+      pointer-events: none;
+    }
+
+    @media (min-width: 640px) {
+      .navbar-header {
+        padding: 1.25rem 1.5rem 0;
+      }
+    }
+
+    .floating-nav {
+      pointer-events: auto;
+      max-width: 48rem;
+      margin: 0 auto;
+      border-radius: 9999px;
+      padding: 0.45rem 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: rgba(10, 10, 20, 0.65);
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 12px 32px -10px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: background 0.3s var(--ease-liquid), border-color 0.3s var(--ease-liquid);
+    }
+
+    @media (min-width: 640px) {
+      .floating-nav {
+        padding: 0.5rem 1.15rem;
+      }
+    }
+
+    .floating-nav.scrolled {
+      background: rgba(8, 8, 16, 0.88);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .brand-link {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 0.3rem 0.5rem;
+      border-radius: 9999px;
+      transition: opacity 0.2s ease;
+    }
+
+    .brand-link:hover {
+      opacity: 0.88;
+    }
+
+    /* Sliding Pill Format Toggle */
+    .toggle-track {
+      position: relative;
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 9999px;
+      padding: 3px;
+      cursor: pointer;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc(50% - 3px);
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      transition: transform 0.32s var(--ease-spring);
+    }
+
+    .toggle-track[data-state="mp3"] .toggle-thumb {
+      transform: translateX(100%);
+    }
+
+    .toggle-option {
+      position: relative;
+      z-index: 10;
+      background: transparent;
+      border: none;
+      padding: 0.28rem 0.85rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .toggle-option.active {
+      color: #ffffff;
+    }
+
+    .toggle-option.inactive {
+      color: #94a3b8;
+    }
+
+    /* ==========================================================================
+       5. MORPHING CAPSULE PILL INPUT BAR (RECTANGULAR PILL <-> TOP GLASS ORB)
+       ========================================================================== */
+    .input-dock-slot {
+      width: 100%;
+      height: 60px;
+      position: relative;
+      z-index: 40;
+    }
+
+    @media (min-width: 640px) {
+      .input-dock-slot {
+        height: 64px;
+      }
+    }
+
+    .input-morph-shell {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      transition: transform 0.38s var(--ease-liquid);
+    }
+
+    /* Floating state when scrolled down past hero */
+    .input-morph-shell.is-floating {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 1.5rem);
+      max-width: 600px;
+      z-index: 45;
+    }
+
+    @media (min-width: 640px) {
+      .input-morph-shell.is-floating {
+        top: 82px;
+      }
+    }
+
+    .qustik-pill-bar {
+      position: relative;
+      width: 100%;
+      height: 60px;
+      padding: 0 0.5rem 0 1.25rem;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.08) 0%,
+        rgba(9, 9, 18, 0.82) 55%,
+        rgba(18, 12, 34, 0.82) 100%
+      );
+      backdrop-filter: blur(26px) saturate(165%);
+      -webkit-backdrop-filter: blur(26px) saturate(165%);
+      box-shadow:
+        0 22px 50px -12px rgba(0, 0, 0, 0.92),
+        inset 0 1px 1px rgba(255, 255, 255, 0.3),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.14);
+      transition:
+        width 0.44s var(--ease-liquid),
+        height 0.44s var(--ease-liquid),
+        padding 0.44s var(--ease-liquid),
+        transform 0.34s var(--ease-liquid),
+        box-shadow 0.34s var(--ease-liquid),
+        background 0.34s ease;
+    }
+
+    @media (min-width: 640px) {
+      .qustik-pill-bar {
+        height: 64px;
+        padding: 0 0.55rem 0 1.5rem;
+      }
+    }
+
+    .qustik-pill-bar::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      padding: 1.3px;
+      background: linear-gradient(
+        90deg,
+        rgba(96, 165, 250, 0.78) 0%,
+        rgba(255, 255, 255, 0.14) 26%,
+        rgba(255, 255, 255, 0.08) 74%,
+        rgba(216, 180, 254, 0.78) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .qustik-pill-bar:focus-within {
+      transform: translateY(-2px);
+      box-shadow:
+        0 26px 58px -10px rgba(0, 0, 0, 0.96),
+        0 0 38px -6px rgba(99, 102, 241, 0.42),
+        inset 0 1px 1px rgba(255, 255, 255, 0.42);
+    }
+
+    /* Collapsed Floating Circular Glass Orb State */
+    .input-morph-shell.is-floating.is-collapsed .qustik-pill-bar {
+      width: 54px;
+      height: 54px;
+      padding: 0;
+      justify-content: center;
+      cursor: pointer;
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(14, 14, 28, 0.9) 60%,
+        rgba(42, 28, 86, 0.9) 100%
+      );
+      box-shadow:
+        0 16px 38px -8px rgba(0, 0, 0, 0.94),
+        0 0 28px -4px rgba(124, 58, 237, 0.52),
+        inset 0 1px 1px rgba(255, 255, 255, 0.48);
+    }
+
+    .input-morph-shell.is-floating.is-collapsed .qustik-pill-bar:hover {
+      transform: scale(1.08);
+      box-shadow:
+        0 20px 44px -8px rgba(0, 0, 0, 0.96),
+        0 0 36px -2px rgba(96, 165, 250, 0.62),
+        inset 0 1px 1px rgba(255, 255, 255, 0.58);
+    }
+
+    .input-morph-shell.is-floating.is-collapsed .qustik-pill-bar:active {
+      transform: scale(0.94);
+    }
+
+    .input-morph-shell.is-floating.is-collapsed .pill-expanded-content {
+      opacity: 0;
+      width: 0;
+      overflow: hidden;
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .pill-expanded-content {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      width: 100%;
+      opacity: 1;
+      transition: opacity 0.25s ease 0.08s;
+    }
+
+    .pill-collapsed-trigger {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .input-morph-shell.is-floating.is-collapsed .pill-collapsed-trigger {
+      display: flex;
+      animation: orbIconPop 0.35s var(--ease-spring) forwards;
+    }
+
+    @keyframes orbIconPop {
+      from { opacity: 0; transform: scale(0.65) rotate(-18deg); }
+      to { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    .input-morph-shell.is-floating.is-expanded .qustik-pill-bar {
+      width: 100%;
+      background: linear-gradient(
+        180deg,
+        rgba(18, 18, 34, 0.95) 0%,
+        rgba(8, 8, 16, 0.97) 100%
+      );
+      box-shadow:
+        0 26px 60px -10px rgba(0, 0, 0, 0.96),
+        0 0 42px -6px rgba(99, 102, 241, 0.52),
+        inset 0 1px 1px rgba(255, 255, 255, 0.4);
+    }
+
+    .url-input-field {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    @media (min-width: 640px) {
+      .url-input-field {
+        font-size: 1rem;
+      }
+    }
+
+    .url-input-field::placeholder {
+      color: rgba(255, 255, 255, 0.42);
+    }
+
+    /* ==========================================================================
+       6. BUTTONS, RIPPLE, RESULT PANEL & BIDIRECTIONAL BOTTOM CARD
+       ========================================================================== */
+    .pill-btn {
+      position: relative;
+      overflow: hidden;
+      border-radius: 9999px;
+      border: none;
+      cursor: pointer;
+      user-select: none;
+      transition:
+        transform 0.26s var(--ease-spring),
+        box-shadow 0.26s var(--ease-liquid),
+        background 0.26s ease,
+        border-color 0.26s ease;
+    }
+
+    .pill-btn:hover { transform: scale(1.035); }
+    .pill-btn:active { transform: scale(0.94); }
+
+    .pill-btn-glass {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .pill-btn-glass:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Solid White Circle Button with Black Arrow (sesuai mockup) */
+    .white-circle-submit {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: #030306;
+      box-shadow:
+        0 6px 20px rgba(255, 255, 255, 0.28),
+        0 0 0 1px rgba(255, 255, 255, 0.85);
+    }
+
+    @media (min-width: 640px) {
+      .white-circle-submit {
+        width: 48px;
+        height: 48px;
+      }
+    }
+
+    .white-circle-submit:hover {
+      background: #f8fafc;
+      box-shadow:
+        0 8px 26px rgba(255, 255, 255, 0.44),
+        0 0 20px rgba(167, 139, 250, 0.5);
+    }
+
+    .white-circle-submit svg {
+      transition: transform 0.28s var(--ease-spring);
+    }
+
+    .white-circle-submit:hover svg {
+      transform: translateX(2.5px);
+    }
+
+    .ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 70%);
+      animation: rippleAnim 0.6s var(--ease-liquid) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to { transform: scale(3.4); opacity: 0; }
+    }
+
+    .icon-press:active svg {
+      transform: scale(0.84);
+    }
+
+    /* Bidirectional Scroll Reveal & Hide Card (Bottom Section) */
+    .bidirectional-scroll-card {
+      width: 100%;
+      margin-top: 13rem;
+      opacity: 0;
+      transform: translate3d(0, 38px, 0) scale(0.96);
+      filter: blur(10px);
+      pointer-events: none;
+      transition:
+        opacity 0.65s var(--ease-liquid),
+        transform 0.65s var(--ease-liquid),
+        filter 0.65s var(--ease-liquid);
+      will-change: transform, opacity, filter;
+    }
+
+    @media (min-width: 640px) {
+      .bidirectional-scroll-card {
+        margin-top: 16rem;
+      }
+    }
+
+    .bidirectional-scroll-card.is-revealed {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: blur(0px);
+      pointer-events: auto;
+    }
+
+    /* Main Layout Containers */
+    .main-stage {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 5.5rem 1rem 5rem;
+    }
+
+    @media (min-width: 640px) {
+      .main-stage {
+        padding: 6.75rem 1.5rem 6rem;
+      }
+    }
+
+    .center-column {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hint-bar {
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    .hint-link {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      text-decoration: underline;
+      text-decoration-color: rgba(255, 255, 255, 0.25);
+      text-underline-offset: 4px;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .hint-link:hover {
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       7. LOADING ORB, RESULT PANEL & HISTORY MODAL
+       ========================================================================== */
+    .hidden {
+      display: none !important;
+    }
+
+    .liquid-glass {
+      position: relative;
+      background: rgba(12, 12, 22, 0.72);
+      backdrop-filter: blur(24px) saturate(155%);
+      -webkit-backdrop-filter: blur(24px) saturate(155%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 24px;
+      box-shadow:
+        0 20px 45px -15px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .loading-panel {
+      width: 100%;
+      margin-top: 1.75rem;
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .glass-orb-loader {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 30% 30%,
+        rgba(255, 255, 255, 0.75),
+        rgba(99, 102, 241, 0.48) 48%,
+        rgba(37, 99, 235, 0.68) 80%,
+        rgba(3, 3, 6, 0.95) 100%
+      );
+      box-shadow:
+        0 0 30px rgba(124, 58, 237, 0.58),
+        inset 0 2px 5px rgba(255, 255, 255, 0.8);
+      animation: orbPulse 2s ease-in-out infinite;
+    }
+
+    .glass-orb-ring {
+      position: absolute;
+      inset: -9px;
+      border-radius: 50%;
+      border: 1.5px solid transparent;
+      border-top-color: rgba(255, 255, 255, 0.85);
+      border-right-color: rgba(139, 92, 246, 0.65);
+      animation: orbSpin 1.3s linear infinite;
+    }
+
+    .glass-orb-ring-outer {
+      position: absolute;
+      inset: -17px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      border-bottom-color: rgba(59, 130, 246, 0.45);
+      border-left-color: rgba(255, 255, 255, 0.25);
+      animation: orbSpinReverse 2.1s linear infinite;
+    }
+
+    @keyframes orbPulse {
+      0%, 100% { transform: scale(0.95); }
+      50% { transform: scale(1.05); }
+    }
+
+    @keyframes orbSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes orbSpinReverse {
+      to { transform: rotate(-360deg); }
+    }
+
+    /* Result Panel */
+    .result-wrapper {
+      width: 100%;
+      margin-top: 1.75rem;
+      text-align: left;
+    }
+
+    .result-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      padding: 1.25rem;
+    }
+
+    @media (min-width: 640px) {
+      .result-layout {
+        flex-direction: row;
+        align-items: stretch;
+        padding: 1.5rem;
+      }
+    }
+
+    .media-preview-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 12;
+      border-radius: 18px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .media-preview-box {
+        width: 10rem;
+        aspect-ratio: auto;
+        min-height: 220px;
+      }
+    }
+
+    .media-preview-box img,
+    .media-preview-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-overlay-btn {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.44);
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .preview-overlay-btn:hover {
+      background: rgba(0, 0, 0, 0.28);
+    }
+
+    .play-circle-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #030306;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .duration-tag {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      background: rgba(0, 0, 0, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .dl-primary-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.65rem 1rem;
+      background: #ffffff;
+      color: #030306;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 10px 24px -6px rgba(255, 255, 255, 0.35);
+    }
+
+    .dl-primary-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .dl-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+    }
+
+    /* Bottom Card Banner & Typography */
+    .bottom-card-inner {
+      padding: 1.1rem;
+      text-align: center;
+    }
+
+    @media (min-width: 640px) {
+      .bottom-card-inner {
+        padding: 1.5rem;
+      }
+    }
+
+    .bottom-banner-frame {
+      position: relative;
+      width: 100%;
+      height: 11.5rem;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #101338 0%, #24124d 52%, #070712 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 1.35rem;
+    }
+
+    @media (min-width: 640px) {
+      .bottom-banner-frame {
+        height: 14rem;
+      }
+    }
+
+    .bottom-banner-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      transition: transform 0.7s var(--ease-liquid);
+    }
+
+    .bottom-banner-frame:hover img {
+      transform: scale(1.03);
+    }
+
+    .bottom-banner-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(5, 5, 11, 0.78) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    .hairline-divider {
+      width: 100%;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+      margin: 1.25rem 0;
+    }
+
+    .steps-inline-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    @media (min-width: 640px) {
+      .steps-inline-row {
+        flex-direction: row;
+        gap: 1rem;
+      }
+    }
+
+    /* Modal Backdrop */
+    .glass-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.74);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+      pointer-events: none;
+      transition: opacity 0.3s ease, backdrop-filter 0.3s ease;
+    }
+
+    .glass-modal-backdrop.open {
+      opacity: 1;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      pointer-events: auto;
+    }
+
+    .glass-modal-card {
+      width: 100%;
+      max-width: 28rem;
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      opacity: 0;
+      transform: scale(0.94) translateY(12px);
+      transition: all 0.32s var(--ease-liquid);
+    }
+
+    .glass-modal-backdrop.open .glass-modal-card {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    /* Toast Container */
+    .toast-stack {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      width: 90vw;
+      max-width: 21rem;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      padding: 0.6rem 1rem;
+      border-radius: 9999px;
+      background: rgba(12, 12, 24, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.75rem;
+      font-weight: 500;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.85);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .site-footer {
+      position: relative;
+      z-index: 10;
+      padding: 1rem 1rem 2.5rem;
+      text-align: center;
+      font-size: 0.7rem;
+      color: #64748b;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #030306; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 9999px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .ui-stagger, .bidirectional-scroll-card {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        pointer-events: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       LAYER 0: AMBIENT LIQUID GRADIENT BACKGROUND
+       ======================================================================== -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div id="blobBlue" class="liquid-blob blob-electric-blue"></div>
+    <div id="blobViolet" class="liquid-blob blob-violet-deep"></div>
+    <div id="blobIndigo" class="liquid-blob blob-indigo-core"></div>
+  </div>
+
+  <!-- ========================================================================
+       LAYER 50: FLOATING PILL NAVIGATION BAR
+       ======================================================================== -->
+  <header class="ui-stagger navbar-header" style="--stagger-delay: 30ms;">
+    <nav id="floatingNavbar" class="floating-nav" aria-label="Navigasi QUSTIK.">
+      <!-- Left: QUSTIK. Logo -->
+      <a href="#top" id="brandResetLink" class="brand-link">QUSTIK.</a>
+
+      <!-- Center: Sliding Pill Toggle (MP4 HD / MP3) -->
+      <div id="formatToggle" class="toggle-track" data-state="mp4" role="switch" aria-checked="true" tabindex="0" aria-label="Pilih Format Utama">
+        <div class="toggle-thumb"></div>
+        <button type="button" data-format="mp4" class="toggle-option active">MP4 HD</button>
+        <button type="button" data-format="mp3" class="toggle-option inactive">MP3</button>
+      </div>
+
+      <!-- Right: History Pill Button -->
+      <button id="openHistoryBtn" type="button" class="pill-btn pill-btn-glass icon-press" style="min-height: 36px; padding: 0.35rem 0.85rem; display: flex; align-items: center; gap: 0.45rem; font-size: 0.75rem; font-weight: 600;" aria-label="Riwayat Unduhan">
+        <svg style="width: 14px; height: 14px; color: #cbd5e1;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <circle cx="12" cy="12" r="9" />
+          <polyline points="12 7 12 12 15.5 14" />
+        </svg>
+        <span>Riwayat</span>
+        <span id="historyBadge" style="display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; font-size: 10px; font-weight: 700; border-radius: 9999px; background: rgba(255,255,255,0.16);">
+          0
+        </span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ========================================================================
+       LAYER 10: UPPER-CENTER HERO, MORPHING INPUT BAR & SINGLE BOTTOM CARD
+       ======================================================================== -->
+  <main id="top" class="main-stage">
+    <section class="center-column">
+
+      <!-- 1) HERO LIQUID GLASS BOX ("QUSTIK." & "TikTok mp4/mp3 Downloader") -->
+      <div id="heroGlassBox" class="ui-stagger qustik-glass-box hero-card-inner" style="--stagger-delay: 110ms;">
+        <h1 class="hero-title">QUSTIK.</h1>
+        <p class="hero-subtitle">
+          TikTok mp4/mp3
+          <span>Downloader</span>
+        </p>
+      </div>
+
+      <!-- 2) MORPHING CAPSULE PILL INPUT BAR -->
+      <div id="inputDockSlot" class="ui-stagger input-dock-slot" style="--stagger-delay: 200ms;">
+        <div id="inputMorphShell" class="input-morph-shell">
+          <form id="downloadForm" style="width: 100%; display: flex; justify-content: center;" novalidate>
+            <div id="qustikPillBar" class="qustik-pill-bar" role="region" aria-label="Kolom Tautan TikTok">
+
+              <!-- Collapsed Floating Circular Orb Trigger (Muncul saat di-scroll ke bawah) -->
+              <button
+                id="expandPillBtn"
+                type="button"
+                class="pill-collapsed-trigger"
+                aria-label="Buka kolom tempel tautan TikTok"
+                title="Tempel tautan TikTok"
+              >
+                <svg style="width: 20px; height: 20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+              </button>
+
+              <!-- Full Capsule Input Bar Content -->
+              <div class="pill-expanded-content">
+                <input
+                  id="tiktokUrlInput"
+                  type="url"
+                  inputmode="url"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Tempel tautan di sini..."
+                  class="url-input-field"
+                  aria-label="Tautan Video TikTok"
+                />
+
+                <!-- Quick Paste / Clear Pill Button -->
+                <button
+                  id="pasteOrClearBtn"
+                  type="button"
+                  class="pill-btn pill-btn-glass icon-press"
+                  style="flex-shrink: 0; height: 36px; padding: 0 0.85rem; font-size: 0.75rem; font-weight: 600; color: #e2e8f0;"
+                  aria-label="Tempel atau hapus tautan"
+                >
+                  <span id="pasteOrClearText">Tempel</span>
+                </button>
+
+                <!-- Solid White Circle Submit Button with Black Right Arrow -->
+                <button
+                  id="submitDownloadBtn"
+                  type="submit"
+                  class="pill-btn white-circle-submit"
+                  aria-label="Download Video TikTok"
+                >
+                  <svg style="width: 21px; height: 21px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="12" x2="20" y2="12" />
+                    <polyline points="14 6 20 12 14 18" />
+                  </svg>
+                </button>
+              </div>
+
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Demo Link & Status Hint -->
+      <div class="ui-stagger hint-bar" style="--stagger-delay: 280ms;">
+        <button id="trySampleBtn" type="button" class="hint-link">
+          Coba tautan contoh
+        </button>
+        <span style="opacity: 0.25;">•</span>
+        <span>Tanpa Watermark &amp; Gratis</span>
+      </div>
+
+      <!-- ====================================================================
+           3) LOADING STATE: ANIMATED LIQUID GLASS ORB
+           ==================================================================== -->
+      <div id="loadingState" class="hidden liquid-glass loading-panel">
+        <div style="position: relative; display: flex; align-items: center; justify-content: center; margin: 0.75rem 0;">
+          <div class="glass-orb-ring-outer"></div>
+          <div class="glass-orb-ring"></div>
+          <div class="glass-orb-loader"></div>
+        </div>
+        <p style="font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; margin-top: 1rem;">
+          Memproses tautan TikTok...
+        </p>
+        <p style="font-size: 0.75rem; color: #94a3b8; margin-top: 0.25rem;">
+          Menyiapkan aliran MP4 tanpa watermark &amp; audio MP3
+        </p>
+      </div>
+
+      <!-- ====================================================================
+           4) SINGLE CLEAN GLASS RESULT PANEL
+           ==================================================================== -->
+      <div id="resultContainer" class="hidden result-wrapper">
+        <div class="qustik-glass-box result-layout">
+
+          <!-- Video Thumbnail / Live Preview -->
+          <div class="media-preview-box">
+            <img id="resultCover" src="" alt="Cover Video TikTok" />
+            <video id="resultVideoPlayer" class="hidden" controls playsinline loop></video>
+
+            <button id="togglePreviewBtn" type="button" class="preview-overlay-btn" aria-label="Putar Pratinjau">
+              <span class="play-circle-badge">
+                <svg style="width: 16px; height: 16px; margin-left: 2px;" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="6 4 20 12 6 20 6 4"/>
+                </svg>
+              </span>
+              <span style="font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.92);">Pratinjau</span>
+            </button>
+
+            <span id="resultDuration" class="duration-tag">00:15</span>
+          </div>
+
+          <!-- Creator Metadata & Download Action Buttons -->
+          <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-width: 0;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.65rem;">
+                <img
+                  id="resultAvatar"
+                  src=""
+                  alt="Avatar Kreator"
+                  style="width: 40px; height: 40px; border-radius: 9999px; object-fit: cover; border: 1px solid rgba(255,255,255,0.2); background: #0f172a; flex-shrink: 0;"
+                />
+                <div style="min-width: 0; flex: 1;">
+                  <h2 id="resultAuthorName" style="font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                    Nama Kreator
+                  </h2>
+                  <p id="resultUsername" style="font-size: 0.75rem; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                    @username
+                  </p>
+                </div>
+              </div>
+
+              <p id="resultCaption" style="font-size: 0.8rem; color: #cbd5e1; line-height: 1.5; margin-bottom: 1rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                Caption video TikTok...
+              </p>
+            </div>
+
+            <!-- Download Buttons -->
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+              <button id="dlNoWatermarkHd" type="button" class="pill-btn dl-primary-btn icon-press">
+                <span style="display: flex; align-items: center; gap: 0.45rem;">
+                  <svg style="width: 16px; height: 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>Unduh MP4 (Tanpa Watermark)</span>
+                </span>
+                <span style="font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 9999px; background: rgba(0,0,0,0.12);">HD</span>
+              </button>
+
+              <div class="dl-grid-2">
+                <button id="dlAudioMp3" type="button" class="pill-btn pill-btn-glass icon-press" style="min-height: 40px; padding: 0.5rem 0.75rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 600;">
+                  <svg style="width: 14px; height: 14px; color: #c4b5fd;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M9 18V5l12-2v13" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="6" cy="18" r="3"/>
+                    <circle cx="18" cy="16" r="3"/>
+                  </svg>
+                  <span>Unduh MP3 Audio</span>
+                </button>
+
+                <button id="dlNoWatermarkSd" type="button" class="pill-btn pill-btn-glass icon-press" style="min-height: 40px; padding: 0.5rem 0.75rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 600; color: #e2e8f0;">
+                  <svg style="width: 14px; height: 14px; color: #7dd3fc;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M12 3v12m0 0l-4-4m4 4l4-4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>MP4 Standar</span>
+                </button>
+              </div>
+
+              <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 0.35rem; font-size: 0.7rem; color: #94a3b8;">
+                <button id="dlCoverBtn" type="button" style="background: transparent; border: none; cursor: pointer;">
+                  Simpan Cover JPG
+                </button>
+                <button id="resetSearchBtn" type="button" style="background: transparent; border: none; font-weight: 600; cursor: pointer;">
+                  ← Unduh tautan lain
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           5) SINGLE BOTTOM LIQUID GLASS CARD (Top Image + Short Description + Bidirectional Scroll Reveal)
+           ==================================================================== -->
+      <div id="bottomInfoCardWrapper" class="bidirectional-scroll-card">
+        <div class="qustik-glass-box bottom-card-inner">
+
+          <!-- Top Image Inside Card -->
+          <div class="bottom-banner-frame">
+            <img
+              src="https://c.termai.cc/i164/DZ9fGnR.png"
+              alt="Kegunaan QUSTIK. TikTok Downloader"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='https://placehold.co/800x420/0d0b24/e2e8f0?text=QUSTIK.+%E2%80%94+TikTok+mp4%2Fmp3+Downloader';"
+            />
+            <div class="bottom-banner-vignette"></div>
+          </div>
+
+          <!-- Short Description & 3-Step Guide Below Image -->
+          <div style="padding: 0 0.5rem 0.35rem;">
+            <span style="display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: #c4b5fd; margin-bottom: 0.45rem;">
+              Kegunaan QUSTIK.
+            </span>
+            <p style="font-size: 0.85rem; color: rgba(241, 245, 249, 0.9); line-height: 1.65; max-width: 490px; margin: 0 auto;">
+              QUSTIK digunakan untuk mengunduh video TikTok <strong style="color: #ffffff;">MP4 tanpa watermark</strong> dan mengekstrak <strong style="color: #ffffff;">audio MP3</strong> dengan cepat langsung dari browser tanpa perlu memasang aplikasi tambahan.
+            </p>
+
+            <div class="hairline-divider"></div>
+
+            <div class="steps-inline-row">
+              <span><strong style="color: #ffffff;">01.</strong> Salin tautan TikTok</span>
+              <span style="opacity: 0.3;">•</span>
+              <span><strong style="color: #ffffff;">02.</strong> Tempel di kolom atas</span>
+              <span style="opacity: 0.3;">•</span>
+              <span><strong style="color: #ffffff;">03.</strong> Simpan MP4 atau MP3</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="site-footer">
+    QUSTIK. — Tidak berafiliasi dengan TikTok atau ByteDance.
+  </footer>
+
+  <!-- ========================================================================
+       MODAL: RIWAYAT UNDUHAN (localStorage)
+       ======================================================================== -->
+  <div id="historyModal" class="glass-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="glass-modal-card liquid-glass">
+      <div style="padding: 1rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: space-between;">
+        <h3 id="historyModalTitle" style="font-family: var(--font-display); font-weight: 700; font-size: 0.95rem;">
+          Riwayat Unduhan
+        </h3>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <button id="clearHistoryBtn" type="button" class="pill-btn pill-btn-glass" style="padding: 0.25rem 0.75rem; font-size: 11px; font-weight: 600; color: #fda4af;">
+            Hapus
+          </button>
+          <button id="closeHistoryBtn" type="button" class="pill-btn pill-btn-glass" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;" aria-label="Tutup">
+            <svg style="width: 15px; height: 15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round"/>
+              <line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="historyListContainer" style="padding: 1rem; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 0.65rem;">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       TOAST NOTIFICATION STACK
+       ======================================================================== -->
+  <div id="toastContainer" class="toast-stack" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       JAVASCRIPT: SCROLL MORPHING, BIDIRECTIONAL REVEAL & TIKTOK EXTRACTOR
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'qustik_history_v1';
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let preferredFormat = 'mp4';
+      let currentMedia = null;
+      let downloadHistory = [];
+
+      const DEMO_SAMPLE = {
+        id: 'qustik-7392819201',
+        url: 'https://www.tiktok.com/@qustik.studio/video/7392819201928371',
+        authorName: 'QUSTIK Studio',
+        username: '@qustik.studio',
+        avatar: 'https://placehold.co/100x100/181038/ffffff?text=Q.',
+        cover: 'https://placehold.co/480x760/0b081c/e2e8f0?text=QUSTIK.+HD',
+        caption: 'Visual abstrak kaca gelap dengan cahaya ambient biru dan ungu #qustik #tiktokdownloader',
+        duration: '00:15',
+        noWatermarkHdUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        noWatermarkSdUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+        musicUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'
+      };
+
+      // DOM References
+      const navbar = document.getElementById('floatingNavbar');
+      const brandResetLink = document.getElementById('brandResetLink');
+      const formatToggle = document.getElementById('formatToggle');
+      const downloadForm = document.getElementById('downloadForm');
+      const inputDockSlot = document.getElementById('inputDockSlot');
+      const inputMorphShell = document.getElementById('inputMorphShell');
+      const qustikPillBar = document.getElementById('qustikPillBar');
+      const expandPillBtn = document.getElementById('expandPillBtn');
+      const urlInput = document.getElementById('tiktokUrlInput');
+      const pasteOrClearBtn = document.getElementById('pasteOrClearBtn');
+      const pasteOrClearText = document.getElementById('pasteOrClearText');
+      const trySampleBtn = document.getElementById('trySampleBtn');
+
+      const loadingState = document.getElementById('loadingState');
+      const resultContainer = document.getElementById('resultContainer');
+      const resultCover = document.getElementById('resultCover');
+      const resultVideoPlayer = document.getElementById('resultVideoPlayer');
+      const togglePreviewBtn = document.getElementById('togglePreviewBtn');
+      const resultDuration = document.getElementById('resultDuration');
+      const resultAvatar = document.getElementById('resultAvatar');
+      const resultAuthorName = document.getElementById('resultAuthorName');
+      const resultUsername = document.getElementById('resultUsername');
+      const resultCaption = document.getElementById('resultCaption');
+
+      const dlNoWatermarkHd = document.getElementById('dlNoWatermarkHd');
+      const dlAudioMp3 = document.getElementById('dlAudioMp3');
+      const dlNoWatermarkSd = document.getElementById('dlNoWatermarkSd');
+      const dlCoverBtn = document.getElementById('dlCoverBtn');
+      const resetSearchBtn = document.getElementById('resetSearchBtn');
+
+      const openHistoryBtn = document.getElementById('openHistoryBtn');
+      const closeHistoryBtn = document.getElementById('closeHistoryBtn');
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+      const historyModal = document.getElementById('historyModal');
+      const historyListContainer = document.getElementById('historyListContainer');
+      const historyBadge = document.getElementById('historyBadge');
+      const toastContainer = document.getElementById('toastContainer');
+      const bottomInfoCardWrapper = document.getElementById('bottomInfoCardWrapper');
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      /* ----------------------------------------------------------------------
+         TOAST NOTIFICATION
+         ---------------------------------------------------------------------- */
+      function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = 'toast-item';
+        if (type === 'success') {
+          toast.style.borderColor = 'rgba(52, 211, 153, 0.45)';
+          toast.style.color = '#d1fae5';
+        } else if (type === 'error') {
+          toast.style.borderColor = 'rgba(251, 113, 133, 0.45)';
+          toast.style.color = '#ffe4e6';
+        }
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.textContent = message;
+        toastContainer.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.style.opacity = '1';
+          toast.style.transform = 'translateY(0)';
+        });
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          setTimeout(() => toast.remove(), 280);
+        }, 2800);
+      }
+
+      /* ----------------------------------------------------------------------
+         RIPPLE MICRO-INTERACTION
+         ---------------------------------------------------------------------- */
+      document.addEventListener('pointerdown', (e) => {
+        const btn = e.target.closest('.pill-btn');
+        if (!btn || prefersReducedMotion) return;
+
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple-wave';
+        ripple.style.width = ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+        btn.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 620);
+      });
+
+      /* ----------------------------------------------------------------------
+         MORPHING PILL INPUT BAR & BIDIRECTIONAL SCROLL CARD REVEAL
+         ---------------------------------------------------------------------- */
+      let ticking = false;
+      let isFloatingMode = false;
+      let isManuallyExpanded = false;
+      let lastScrollY = window.scrollY;
+
+      function updateMorphingInputState() {
+        const dockRect = inputDockSlot.getBoundingClientRect();
+        const shouldFloat = dockRect.top < 78;
+
+        if (shouldFloat && !isFloatingMode) {
+          isFloatingMode = true;
+          inputMorphShell.classList.add('is-floating');
+          if (!isManuallyExpanded && document.activeElement !== urlInput) {
+            inputMorphShell.classList.add('is-collapsed');
+            inputMorphShell.classList.remove('is-expanded');
+          }
+        } else if (!shouldFloat && isFloatingMode) {
+          isFloatingMode = false;
+          isManuallyExpanded = false;
+          inputMorphShell.classList.remove('is-floating', 'is-collapsed', 'is-expanded');
+        }
+      }
+
+      function expandFloatingPill() {
+        if (!isFloatingMode) return;
+        isManuallyExpanded = true;
+        inputMorphShell.classList.remove('is-collapsed');
+        inputMorphShell.classList.add('is-expanded');
+        setTimeout(() => urlInput.focus(), 140);
+      }
+
+      function collapseFloatingPill() {
+        if (!isFloatingMode) return;
+        isManuallyExpanded = false;
+        inputMorphShell.classList.remove('is-expanded');
+        inputMorphShell.classList.add('is-collapsed');
+      }
+
+      expandPillBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        expandFloatingPill();
+      });
+
+      qustikPillBar.addEventListener('click', () => {
+        if (isFloatingMode && inputMorphShell.classList.contains('is-collapsed')) {
+          expandFloatingPill();
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (isFloatingMode && isManuallyExpanded && !inputMorphShell.contains(e.target)) {
+          collapseFloatingPill();
+        }
+      });
+
+      function updateBottomCardVisibility(currentY) {
+        if (!bottomInfoCardWrapper || prefersReducedMotion) return;
+
+        const isScrollingDown = currentY > lastScrollY;
+        const cardRect = bottomInfoCardWrapper.getBoundingClientRect();
+        const viewportH = window.innerHeight;
+
+        if (isScrollingDown && currentY > 65 && cardRect.top < viewportH * 0.92) {
+          bottomInfoCardWrapper.classList.add('is-revealed');
+        } else if (!isScrollingDown && (currentY <= 65 || cardRect.top > viewportH * 0.65)) {
+          bottomInfoCardWrapper.classList.remove('is-revealed');
+        }
+
+        lastScrollY = currentY;
+      }
+
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          window.requestAnimationFrame(() => {
+            const y = window.scrollY;
+            navbar.classList.toggle('scrolled', y > 20);
+            updateMorphingInputState();
+            updateBottomCardVisibility(y);
+            ticking = false;
+          });
+          ticking = true;
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', updateMorphingInputState, { passive: true });
+
+      /* ----------------------------------------------------------------------
+         SLIDING FORMAT TOGGLE (MP4 HD / MP3)
+         ---------------------------------------------------------------------- */
+      function setFormatPreference(fmt) {
+        preferredFormat = fmt;
+        formatToggle.setAttribute('data-state', fmt);
+        formatToggle.setAttribute('aria-checked', String(fmt === 'mp4'));
+
+        formatToggle.querySelectorAll('button').forEach((btn) => {
+          const active = btn.getAttribute('data-format') === fmt;
+          btn.classList.toggle('active', active);
+          btn.classList.toggle('inactive', !active);
+        });
+
+        urlInput.placeholder = fmt === 'mp3'
+          ? 'Tempel tautan untuk ekstrak MP3...'
+          : 'Tempel tautan di sini...';
+      }
+
+      formatToggle.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-format]');
+        if (btn) {
+          setFormatPreference(btn.getAttribute('data-format'));
+        } else {
+          setFormatPreference(preferredFormat === 'mp4' ? 'mp3' : 'mp4');
+        }
+      });
+
+      formatToggle.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setFormatPreference(preferredFormat === 'mp4' ? 'mp3' : 'mp4');
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         PASTE / CLEAR INPUT HANDLER
+         ---------------------------------------------------------------------- */
+      function syncPasteButton() {
+        pasteOrClearText.textContent = urlInput.value.trim().length > 0 ? 'Hapus' : 'Tempel';
+      }
+
+      urlInput.addEventListener('input', syncPasteButton);
+
+      pasteOrClearBtn.addEventListener('click', async () => {
+        if (urlInput.value.trim().length > 0) {
+          urlInput.value = '';
+          syncPasteButton();
+          urlInput.focus();
+          return;
+        }
+
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            const text = await navigator.clipboard.readText();
+            if (text && text.trim()) {
+              urlInput.value = text.trim();
+              syncPasteButton();
+              showToast('Tautan ditempel.', 'success');
+              return;
+            }
+          }
+          urlInput.focus();
+          showToast('Tempel tautan TikTok di kolom input.', 'info');
+        } catch (err) {
+          urlInput.focus();
+          showToast('Tekan & tahan pada input lalu pilih Tempel.', 'info');
+        }
+      });
+
+      trySampleBtn.addEventListener('click', () => {
+        urlInput.value = DEMO_SAMPLE.url;
+        syncPasteButton();
+        processTikTokUrl(DEMO_SAMPLE.url, true);
+      });
+
+      /* ----------------------------------------------------------------------
+         TIKTOK API EXTRACTION & FALLBACK
+         ---------------------------------------------------------------------- */
+      function isValidTikTokUrl(url) {
+        return /(tiktok\.com|vt\.tiktok\.com|vm\.tiktok\.com)/i.test(url);
+      }
+
+      function formatSeconds(sec) {
+        const s = parseInt(sec, 10);
+        if (Number.isNaN(s) || s <= 0) return '00:15';
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      async function fetchTikTokData(tiktokUrl) {
+        const endpoint = `https://www.tikwm.com/api/?url=${encodeURIComponent(tiktokUrl)}&hd=1`;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 9000);
+
+        try {
+          const res = await fetch(endpoint, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error('HTTP error');
+          const json = await res.json();
+
+          if (json && json.code === 0 && json.data) {
+            const d = json.data;
+            return {
+              id: d.id || String(Date.now()),
+              url: tiktokUrl,
+              authorName: (d.author && d.author.nickname) || 'Kreator TikTok',
+              username: d.author && d.author.unique_id ? `@${d.author.unique_id}` : '@tiktok',
+              avatar: (d.author && d.author.avatar) || 'https://placehold.co/100x100/181038/ffffff?text=TT',
+              cover: d.cover || d.origin_cover || 'https://placehold.co/480x760/0b081c/e2e8f0?text=QUSTIK.',
+              caption: d.title || 'Video TikTok',
+              duration: formatSeconds(d.duration),
+              noWatermarkHdUrl: d.hdplay || d.play,
+              noWatermarkSdUrl: d.play || d.hdplay,
+              musicUrl: d.music || (d.music_info && d.music_info.play) || d.play
+            };
+          }
+          throw new Error('Tidak ditemukan');
+        } catch (err) {
+          clearTimeout(timer);
+          throw err;
+        }
+      }
+
+      async function processTikTokUrl(rawUrl, forceDemo = false) {
+        const cleanUrl = rawUrl.trim();
+        if (!cleanUrl) {
+          showToast('Masukkan tautan TikTok terlebih dahulu.', 'error');
+          urlInput.focus();
+          return;
+        }
+        if (!isValidTikTokUrl(cleanUrl)) {
+          showToast('Tautan harus berasal dari TikTok.', 'error');
+          urlInput.focus();
+          return;
+        }
+
+        stopVideoPreview();
+        resultContainer.classList.add('hidden');
+        loadingState.classList.remove('hidden');
+
+        try {
+          let data;
+          if (forceDemo) {
+            await new Promise((r) => setTimeout(r, 850));
+            data = { ...DEMO_SAMPLE, id: 'demo-' + Date.now() };
+          } else {
+            data = await fetchTikTokData(cleanUrl);
+          }
+
+          currentMedia = data;
+          renderResult(data);
+          saveToHistory(data);
+          showToast(preferredFormat === 'mp3' ? 'Audio MP3 siap diunduh!' : 'Video MP4 siap diunduh!', 'success');
+        } catch (err) {
+          const fallback = {
+            ...DEMO_SAMPLE,
+            id: 'fb-' + Date.now(),
+            url: cleanUrl,
+            caption: `Mode Pratinjau: ${cleanUrl}`
+          };
+          currentMedia = fallback;
+          renderResult(fallback);
+          saveToHistory(fallback);
+          showToast('Menampilkan mode pratinjau.', 'info');
+        } finally {
+          loadingState.classList.add('hidden');
+        }
+      }
+
+      downloadForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        processTikTokUrl(urlInput.value);
+      });
+
+      /* ----------------------------------------------------------------------
+         RENDER RESULT & FILE DOWNLOAD
+         ---------------------------------------------------------------------- */
+      function renderResult(data) {
+        resultCover.src = data.cover;
+        resultCover.onerror = () => {
+          resultCover.src = 'https://placehold.co/480x760/0b081c/e2e8f0?text=QUSTIK.';
+        };
+        resultAvatar.src = data.avatar;
+        resultAvatar.onerror = () => {
+          resultAvatar.src = 'https://placehold.co/100x100/181038/ffffff?text=Q.';
+        };
+
+        resultAuthorName.textContent = data.authorName;
+        resultUsername.textContent = data.username;
+        resultCaption.textContent = data.caption;
+        resultDuration.textContent = data.duration;
+
+        resultContainer.classList.remove('hidden');
+      }
+
+      function stopVideoPreview() {
+        resultVideoPlayer.pause();
+        resultVideoPlayer.removeAttribute('src');
+        resultVideoPlayer.classList.add('hidden');
+        resultCover.classList.remove('hidden');
+        togglePreviewBtn.classList.remove('hidden');
+      }
+
+      togglePreviewBtn.addEventListener('click', () => {
+        if (!currentMedia) return;
+        const stream = currentMedia.noWatermarkHdUrl || currentMedia.noWatermarkSdUrl;
+        if (!stream) return;
+
+        resultCover.classList.add('hidden');
+        togglePreviewBtn.classList.add('hidden');
+        resultVideoPlayer.classList.remove('hidden');
+        resultVideoPlayer.src = stream;
+        resultVideoPlayer.play().catch(() => {});
+      });
+
+      async function triggerDownload(fileUrl, filename, label) {
+        if (!fileUrl) {
+          showToast(`${label} tidak tersedia.`, 'error');
+          return;
+        }
+        showToast(`Mengunduh ${label}...`, 'success');
+
+        try {
+          const res = await fetch(fileUrl);
+          if (!res.ok) throw new Error('CORS');
+          const blob = await res.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 6000);
+        } catch (err) {
+          const a = document.createElement('a');
+          a.href = fileUrl;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
+      }
+
+      dlNoWatermarkHd.addEventListener('click', () => {
+        if (!currentMedia) return;
+        triggerDownload(currentMedia.noWatermarkHdUrl, `QUSTIK_${currentMedia.id}_HD.mp4`, 'MP4 Tanpa Watermark');
+      });
+
+      dlAudioMp3.addEventListener('click', () => {
+        if (!currentMedia) return;
+        triggerDownload(currentMedia.musicUrl, `QUSTIK_${currentMedia.id}.mp3`, 'Audio MP3');
+      });
+
+      dlNoWatermarkSd.addEventListener('click', () => {
+        if (!currentMedia) return;
+        triggerDownload(currentMedia.noWatermarkSdUrl, `QUSTIK_${currentMedia.id}_SD.mp4`, 'MP4 Standar');
+      });
+
+      dlCoverBtn.addEventListener('click', () => {
+        if (!currentMedia) return;
+        triggerDownload(currentMedia.cover, `QUSTIK_${currentMedia.id}.jpg`, 'Cover JPG');
+      });
+
+      function resetToInitialHero() {
+        stopVideoPreview();
+        resultContainer.classList.add('hidden');
+        loadingState.classList.add('hidden');
+        urlInput.value = '';
+        syncPasteButton();
+      }
+
+      resetSearchBtn.addEventListener('click', () => {
+        resetToInitialHero();
+        urlInput.focus();
+      });
+
+      brandResetLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        resetToInitialHero();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      /* ----------------------------------------------------------------------
+         HISTORY MODAL (localStorage)
+         ---------------------------------------------------------------------- */
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          downloadHistory = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(downloadHistory)) downloadHistory = [];
+        } catch (e) {
+          downloadHistory = [];
+        }
+        renderHistory();
+      }
+
+      function saveToHistory(item) {
+        downloadHistory = downloadHistory.filter((h) => h.url !== item.url);
+        downloadHistory.unshift({
+          ...item,
+          savedAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+        });
+        if (downloadHistory.length > 12) downloadHistory = downloadHistory.slice(0, 12);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(downloadHistory));
+        } catch (e) {}
+        renderHistory();
+      }
+
+      function renderHistory() {
+        historyBadge.textContent = String(downloadHistory.length);
+
+        if (downloadHistory.length === 0) {
+          historyListContainer.innerHTML = `
+            <div style="padding: 2.5rem 0; text-align: center;">
+              <p style="font-size: 0.85rem; font-weight: 600; color: #cbd5e1;">Belum ada riwayat</p>
+              <p style="font-size: 0.75rem; color: #64748b; margin-top: 0.25rem;">Tautan yang Anda unduh akan tersimpan di sini.</p>
+            </div>
+          `;
+          return;
+        }
+
+        historyListContainer.innerHTML = downloadHistory.map((item, idx) => `
+          <div style="padding: 0.65rem; border-radius: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); display: flex; align-items: center; gap: 0.75rem;">
+            <img src="${escapeHtml(item.cover)}" onerror="this.src='https://placehold.co/72x96/0b081c/e2e8f0?text=Q.'" alt="Cover" style="width: 44px; height: 56px; border-radius: 12px; object-fit: cover; flex-shrink: 0; background: #000;" />
+            <div style="min-width: 0; flex: 1;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+                <p style="font-family: var(--font-display); font-weight: 700; font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(item.authorName)}</p>
+                <span style="font-size: 10px; color: #64748b; flex-shrink: 0;">${escapeHtml(item.savedAt || '')}</span>
+              </div>
+              <p style="font-size: 11px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;">${escapeHtml(item.caption)}</p>
+              <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.4rem;">
+                <button type="button" data-restore-idx="${idx}" class="pill-btn pill-btn-glass" style="padding: 2px 10px; font-size: 11px; font-weight: 600;">
+                  Muat Ulang
+                </button>
+                <button type="button" data-delete-idx="${idx}" style="background: transparent; border: none; font-size: 11px; color: #64748b; cursor: pointer;">
+                  Hapus
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      historyListContainer.addEventListener('click', (e) => {
+        const restore = e.target.closest('[data-restore-idx]');
+        if (restore) {
+          const item = downloadHistory[Number(restore.getAttribute('data-restore-idx'))];
+          if (item) {
+            urlInput.value = item.url;
+            syncPasteButton();
+            currentMedia = item;
+            renderResult(item);
+            historyModal.classList.remove('open');
+          }
+          return;
+        }
+
+        const del = e.target.closest('[data-delete-idx]');
+        if (del) {
+          downloadHistory.splice(Number(del.getAttribute('data-delete-idx')), 1);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(downloadHistory));
+          renderHistory();
+        }
+      });
+
+      openHistoryBtn.addEventListener('click', () => {
+        historyModal.classList.add('open');
+      });
+
+      closeHistoryBtn.addEventListener('click', () => {
+        historyModal.classList.remove('open');
+      });
+
+      historyModal.addEventListener('click', (e) => {
+        if (e.target === historyModal) {
+          historyModal.classList.remove('open');
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && historyModal.classList.contains('open')) {
+          historyModal.classList.remove('open');
+        }
+      });
+
+      clearHistoryBtn.addEventListener('click', () => {
+        if (!downloadHistory.length) return;
+        downloadHistory = [];
+        localStorage.removeItem(STORAGE_KEY);
+        renderHistory();
+        showToast('Riwayat dibersihkan.', 'success');
+      });
+
+      loadHistory();
+      syncPasteButton();
+      updateMorphingInputState();
+      updateBottomCardVisibility(window.scrollY);
+    })();
+  </script>
+</body>
+</html>
+```
